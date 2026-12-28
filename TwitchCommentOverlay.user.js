@@ -3,7 +3,7 @@
 // @namespace   masamasa1029.twitch-comment-overlay
 // @description Twitch のコメントを、動画の左端または右端に縦リストで重ねて表示します（コメントは匿名IRCから取得、7TV/BTTV/FFZエモート対応、アーカイブ対応）。
 // @match       https://www.twitch.tv/*
-// @version     0.1.2
+// @version     0.1.3
 // @updateURL   https://raw.githubusercontent.com/masamasa1029/TwitchCommentOverlay/main/TwitchCommentOverlay.user.js
 // @downloadURL https://raw.githubusercontent.com/masamasa1029/TwitchCommentOverlay/main/TwitchCommentOverlay.user.js
 // @grant       GM_registerMenuCommand
@@ -1808,25 +1808,46 @@
         background: #18181b;
         border: 1px solid #464649;
         border-radius: 8px;
-        padding: 20px;
-        max-width: min(92vw, 420px);
-        max-height: 88vh;
+        padding: 16px 18px;
+        width: min(92vw, 400px);
+        max-height: 92vh;
         overflow-y: auto;
       }
       /* 設定のプレビューが見えるよう、背景は薄く暗くするだけにする。 */
       dialog#${SCRIPT_NAME}Settings::backdrop { background: rgba(0, 0, 0, .25); }
-      #${SCRIPT_NAME}Settings form { display: grid; gap: 12px; }
-      #${SCRIPT_NAME}Settings label { display: grid; gap: 4px; font: 14px sans-serif; }
+      #${SCRIPT_NAME}Settings form { display: grid; gap: 7px; }
+      #${SCRIPT_NAME}Settings h2 { font-size: 17px; }
+      /* ラベルと入力欄を横並びにして、縦の長さを抑える。 */
+      #${SCRIPT_NAME}Settings label {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        font: 14px sans-serif;
+        min-height: 26px;
+      }
       #${SCRIPT_NAME}Settings input, #${SCRIPT_NAME}Settings select {
         box-sizing: border-box;
-        width: 100%;
+        width: 150px;
+        flex: none;
+        font: inherit;
       }
-      #${SCRIPT_NAME}Settings input[type="checkbox"] { width: auto; }
+      #${SCRIPT_NAME}Settings input[type="text"] { width: 210px; }
+      #${SCRIPT_NAME}Settings input[type="color"] {
+        width: 64px;
+        height: 26px;
+        padding: 0;
+      }
+      #${SCRIPT_NAME}Settings input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        margin: 0;
+      }
       #${SCRIPT_NAME}Settings .${SCRIPT_NAME}-buttons {
         display: flex;
         justify-content: flex-end;
         gap: 8px;
-        margin-top: 8px;
+        margin-top: 6px;
       }
     `;
     (document.head || document.documentElement).appendChild(style);
