@@ -3,7 +3,7 @@
 // @namespace   masamasa1029.twitch-comment-overlay
 // @description Twitch のコメントを、動画の左端または右端に縦リストで重ねて表示します（コメントは匿名IRCから取得、7TV/BTTV/FFZエモート対応、アーカイブ対応）。
 // @match       https://www.twitch.tv/*
-// @version     0.1.4
+// @version     0.1.5
 // @updateURL   https://raw.githubusercontent.com/masamasa1029/TwitchCommentOverlay/main/TwitchCommentOverlay.user.js
 // @downloadURL https://raw.githubusercontent.com/masamasa1029/TwitchCommentOverlay/main/TwitchCommentOverlay.user.js
 // @grant       GM_registerMenuCommand
@@ -1782,6 +1782,10 @@
         word-break: break-all;
       }
       #${SCRIPT_NAME} img.${SCRIPT_NAME}-emote {
+        /* サイト側の全体CSSで img が block になっている場合の打ち消し。
+           block のままだとスタンプ1個ごとに改行されてしまう。 */
+        display: inline-block;
+        width: auto;
         height: 1.35em;
         vertical-align: -0.3em;
         margin: 0 1px;
