@@ -3,7 +3,7 @@
 // @namespace   masamasa1029.twitch-comment-overlay
 // @description Twitch のコメントを、動画の左端または右端に縦リストで重ねて表示します（コメントは匿名IRCから取得、7TV/BTTV/FFZエモート対応、アーカイブ対応）。
 // @match       https://www.twitch.tv/*
-// @version     0.1.3
+// @version     0.1.4
 // @updateURL   https://raw.githubusercontent.com/masamasa1029/TwitchCommentOverlay/main/TwitchCommentOverlay.user.js
 // @downloadURL https://raw.githubusercontent.com/masamasa1029/TwitchCommentOverlay/main/TwitchCommentOverlay.user.js
 // @grant       GM_registerMenuCommand
@@ -1454,6 +1454,12 @@
    */
   function applySettingsToPanel(options = {}) {
     updateToggleButton();
+    // 設定ダイアログは、プレビュー中のパネルと反対側へ出す。
+    const settingsDialog = document.getElementById(`${SCRIPT_NAME}Settings`);
+    if (settingsDialog) {
+      settingsDialog.style.left = config.side === "right" ? "16px" : "auto";
+      settingsDialog.style.right = config.side === "left" ? "16px" : "auto";
+    }
     if (!panel) return;
     const margin = config.panelMargin;
     panel.style.display = config.show ? "" : "none";
@@ -1803,51 +1809,79 @@
         color: #aaaaaa;
         opacity: var(--overlay-text-opacity);
       }
+      /* Kickコメントスクロール（API版）の設定パネルと同じ見た目にそろえる。 */
       dialog#${SCRIPT_NAME}Settings {
-        color: #efeff1;
-        background: #18181b;
-        border: 1px solid #464649;
-        border-radius: 8px;
-        padding: 16px 18px;
-        width: min(92vw, 400px);
-        max-height: 92vh;
+        position: fixed;
+        top: 64px;
+        margin: 0;
+        color: #e8ecef;
+        background: #1f2428;
+        border: 1px solid #3a4249;
+        border-radius: 10px;
+        padding: 14px 16px;
+        width: min(92vw, 320px);
+        max-height: calc(100vh - 80px);
         overflow-y: auto;
+        font: 13px/1.5 sans-serif;
+        box-shadow: 0 8px 28px rgba(0, 0, 0, .5);
       }
       /* 設定のプレビューが見えるよう、背景は薄く暗くするだけにする。 */
       dialog#${SCRIPT_NAME}Settings::backdrop { background: rgba(0, 0, 0, .25); }
-      #${SCRIPT_NAME}Settings form { display: grid; gap: 7px; }
-      #${SCRIPT_NAME}Settings h2 { font-size: 17px; }
+      #${SCRIPT_NAME}Settings form { display: grid; gap: 6px; }
+      #${SCRIPT_NAME}Settings h2 {
+        font-size: 14px;
+        font-weight: bold;
+        margin: 0 0 4px;
+      }
       /* ラベルと入力欄を横並びにして、縦の長さを抑える。 */
       #${SCRIPT_NAME}Settings label {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 12px;
-        font: 14px sans-serif;
+        gap: 10px;
         min-height: 26px;
       }
       #${SCRIPT_NAME}Settings input, #${SCRIPT_NAME}Settings select {
         box-sizing: border-box;
-        width: 150px;
+        width: 110px;
         flex: none;
         font: inherit;
+        background: #12161a;
+        color: #e8ecef;
+        border: 1px solid #3a4249;
+        border-radius: 6px;
+        padding: 4px 6px;
+        text-align: right;
       }
-      #${SCRIPT_NAME}Settings input[type="text"] { width: 210px; }
+      #${SCRIPT_NAME}Settings input[type="text"] {
+        width: 160px;
+        text-align: left;
+      }
       #${SCRIPT_NAME}Settings input[type="color"] {
         width: 64px;
         height: 26px;
-        padding: 0;
+        padding: 2px;
       }
       #${SCRIPT_NAME}Settings input[type="checkbox"] {
-        width: 18px;
-        height: 18px;
+        width: 16px;
+        height: 16px;
         margin: 0;
+        padding: 0;
       }
       #${SCRIPT_NAME}Settings .${SCRIPT_NAME}-buttons {
         display: flex;
         justify-content: flex-end;
         gap: 8px;
-        margin-top: 6px;
+        margin-top: 10px;
+      }
+      #${SCRIPT_NAME}Settings .${SCRIPT_NAME}-buttons button {
+        background: #2c343b;
+        color: #e8ecef;
+        border: 1px solid #3a4249;
+        border-radius: 6px;
+        padding: 5px 10px;
+        font: inherit;
+        cursor: pointer;
       }
     `;
     (document.head || document.documentElement).appendChild(style);
@@ -2202,13 +2236,13 @@
       ],
       [
         "panelHeightPercent",
-        "パネルの高さ（動画の高さに対する％）",
+        "パネルの高さ（％）",
         "number",
         { min: 20, max: 100, step: 5 },
       ],
       [
         "panelMargin",
-        "動画の端からの余白（px）",
+        "端からの余白（px）",
         "number",
         { min: 0, max: 200, step: 1 },
       ],
@@ -2219,7 +2253,7 @@
       ["hideBotComments", "Botのコメントを非表示", "checkbox"],
       [
         "extraBotNames",
-        "非表示にする名前（カンマ区切り）",
+        "非表示にする名前",
         "text",
         { maxLength: 500, placeholder: "名前をカンマ区切りで" },
       ],
