@@ -1,0 +1,12 @@
+{
+  "description": "Twitchコメントオーバーレイ（Tampermonkeyスクリプト）の開発用設定",
+  "devDependencies": {
+    "eslint": "^9.0.0"
+  },
+  "name": "twitch-comment-overlay",
+  "private": true,
+  "scripts": {
+    "check": "node --check TwitchCommentOverlay.user.js && eslint TwitchCommentOverlay.user.js"
+  },
+  "type": "module"
+}
