@@ -3,7 +3,7 @@
 // @namespace   masamasa1029.twitch-comment-overlay
 // @description Twitch のコメントを、動画の左端または右端に縦リストで重ねて表示します（コメントは匿名IRCから取得、7TV/BTTV/FFZエモート対応、アーカイブ対応）。
 // @match       https://www.twitch.tv/*
-// @version     0.1.1
+// @version     0.1.2
 // @updateURL   https://raw.githubusercontent.com/masamasa1029/TwitchCommentOverlay/main/TwitchCommentOverlay.user.js
 // @downloadURL https://raw.githubusercontent.com/masamasa1029/TwitchCommentOverlay/main/TwitchCommentOverlay.user.js
 // @grant       GM_registerMenuCommand
@@ -1447,8 +1447,12 @@
 
   /**
    * 設定をパネルへ反映する（位置・大きさ・色・不透明度・表示切替）。
+   *
+   * @param {object} [options] 反映方法の指定
+   * @param {boolean} [options.preserveDeletedRows] 削除済みコメント行を
+   *   消さずに残す（設定プレビュー中は、キャンセルで戻せるよう消さない）
    */
-  function applySettingsToPanel() {
+  function applySettingsToPanel(options = {}) {
     updateToggleButton();
     if (!panel) return;
     const margin = config.panelMargin;
@@ -1480,7 +1484,7 @@
       `${SCRIPT_NAME}-deleted-strikethrough`,
       config.deletedCommentMode === "strikethrough",
     );
-    if (config.deletedCommentMode === "hide") {
+    if (config.deletedCommentMode === "hide" && !options.preserveDeletedRows) {
       // 取り消し線で残していた削除済みコメントも、非表示へ切り替えたら消す。
       for (const deletedElement of commentInner.querySelectorAll(
         `.${SCRIPT_NAME}-comment.is-deleted`,
@@ -1809,7 +1813,8 @@
         max-height: 88vh;
         overflow-y: auto;
       }
-      dialog#${SCRIPT_NAME}Settings::backdrop { background: rgba(0, 0, 0, .65); }
+      /* 設定のプレビューが見えるよう、背景は薄く暗くするだけにする。 */
+      dialog#${SCRIPT_NAME}Settings::backdrop { background: rgba(0, 0, 0, .25); }
       #${SCRIPT_NAME}Settings form { display: grid; gap: 12px; }
       #${SCRIPT_NAME}Settings label { display: grid; gap: 4px; font: 14px sans-serif; }
       #${SCRIPT_NAME}Settings input, #${SCRIPT_NAME}Settings select {
@@ -2106,16 +2111,39 @@
   // ---------------------------------------------------------------------------
 
   /**
-   * 設定を初期値へ戻す。
+   * 設定フォームの入力値を設定として読み取る。
+   *
+   * @param {HTMLFormElement} form 設定フォーム
+   * @param {Array} fields 設定項目の定義一覧
+   * @returns {object} そろえた設定
    */
-  function resetSettings() {
-    config = { ...DEFAULT_SETTINGS };
-    saveSettings();
-    applySettingsToPanel();
+  function readFormSettings(form, fields) {
+    const values = Object.fromEntries(new FormData(form));
+    for (const [name, , type] of fields) {
+      if (type === "checkbox") values[name] = form.elements[name].checked;
+    }
+    return normalizeSettings(values);
+  }
+
+  /**
+   * 設定フォームの入力欄へ設定値を書き込む。
+   *
+   * @param {HTMLFormElement} form 設定フォーム
+   * @param {Array} fields 設定項目の定義一覧
+   * @param {object} settings 書き込む設定
+   */
+  function fillFormSettings(form, fields, settings) {
+    for (const [name, , type] of fields) {
+      const input = form.elements[name];
+      if (type === "checkbox") input.checked = settings[name];
+      else input.value = settings[name];
+    }
   }
 
   /**
    * 設定ダイアログを開く。
+   * 入力を変えるたびにパネルへ即時プレビューし、「保存」で確定する。
+   * キャンセルや Esc で閉じたら、開く前の設定へ戻す。
    */
   function openSettings() {
     const openDialog = document.getElementById(`${SCRIPT_NAME}Settings`);
@@ -2225,6 +2253,16 @@
       form.appendChild(makeField(name, label, type, attributes)),
     );
 
+    // プレビュー前の設定。保存せずに閉じたらここへ戻す。
+    const settingsBeforePreview = { ...config };
+    let settingsCommitted = false;
+    const previewSettings = () => {
+      config = readFormSettings(form, fields);
+      applySettingsToPanel({ preserveDeletedRows: true });
+    };
+    form.addEventListener("input", previewSettings);
+    form.addEventListener("change", previewSettings);
+
     const buttons = document.createElement("div");
     buttons.className = `${SCRIPT_NAME}-buttons`;
     const cancel = document.createElement("button");
@@ -2238,25 +2276,28 @@
     reset.type = "button";
     reset.textContent = "デフォルトに戻す";
     reset.addEventListener("click", () => {
-      resetSettings();
-      dialog.remove();
-      openSettings();
+      // 初期値もプレビューとして出し、保存するまでは確定しない。
+      fillFormSettings(form, fields, DEFAULT_SETTINGS);
+      previewSettings();
     });
     buttons.append(reset, cancel, save);
     form.appendChild(buttons);
 
     form.addEventListener("submit", (event) => {
       event.preventDefault();
-      const values = Object.fromEntries(new FormData(form));
-      for (const [name, , type] of fields) {
-        if (type === "checkbox") values[name] = form.elements[name].checked;
-      }
-      config = normalizeSettings(values);
+      config = readFormSettings(form, fields);
+      settingsCommitted = true;
       saveSettings();
       applySettingsToPanel();
       dialog.close();
     });
-    dialog.addEventListener("close", () => dialog.remove());
+    dialog.addEventListener("close", () => {
+      if (!settingsCommitted) {
+        config = settingsBeforePreview;
+        applySettingsToPanel();
+      }
+      dialog.remove();
+    });
     dialog.appendChild(form);
     document.body.appendChild(dialog);
     dialog.showModal();
