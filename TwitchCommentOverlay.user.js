@@ -3,7 +3,9 @@
 // @namespace   masamasa1029.twitch-comment-overlay
 // @description Twitch のコメントを、動画の左端または右端に縦リストで重ねて表示します（コメントは匿名IRCから取得、7TV/BTTV/FFZエモート対応、アーカイブ対応）。
 // @match       https://www.twitch.tv/*
-// @version     0.1.0
+// @version     0.1.1
+// @updateURL   https://raw.githubusercontent.com/masamasa1029/TwitchCommentOverlay/main/TwitchCommentOverlay.user.js
+// @downloadURL https://raw.githubusercontent.com/masamasa1029/TwitchCommentOverlay/main/TwitchCommentOverlay.user.js
 // @grant       GM_registerMenuCommand
 // @grant       GM_getValue
 // @grant       GM_setValue
@@ -64,7 +66,7 @@
     backgroundColor: "#000000",
     linkColor: "#aaaaaa",
     // 背景は動画が透けて見えるよう、初期値は半透明にする。
-    backgroundOpacity: 50, // 0〜100
+    backgroundOpacity: 30, // 0〜100
     textOpacity: 100, // 0〜100
     fontWeight: "normal", // "normal" か "bold"
     fontSize: 18,

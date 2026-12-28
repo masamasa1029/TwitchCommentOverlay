@@ -16,8 +16,9 @@ Twitch のライブチャットとアーカイブのチャットリプレイを�
 
 ## インストール
 
-Tampermonkey を入れたブラウザで `TwitchCommentOverlay.user.js` を開いて
-インストールしてください。
+Tampermonkey を入れたブラウザで、以下のリンクを開いてください。
+
+https://raw.githubusercontent.com/masamasa1029/TwitchCommentOverlay/main/TwitchCommentOverlay.user.js
 
 ## 使い方
 
@@ -46,7 +47,7 @@ Tampermonkey を入れたブラウザで `TwitchCommentOverlay.user.js` を開�
 | 文字色 | 白 | |
 | 背景色 | 黒 | パネル全体の背景 |
 | リンク色 | グレー | URL の色 |
-| 背景の不透明度 | 50% | 背景だけを透かす |
+| 背景の不透明度 | 30% | 背景だけを透かす |
 | 文字の不透明度 | 100% | 文字・名前・エモートを透かす |
 | 太さ | 標準 | 標準／ボールド |
 | 文字サイズ | 18px | |
@@ -62,3 +63,9 @@ Tampermonkey を入れたブラウザで `TwitchCommentOverlay.user.js` を開�
   仕様変更で動かなくなることがあります
 - ニコニコ風スクロール版（TwitchCommentScrollApi）と同時に有効にすると、
   コメントが両方に表示されます
+
+## ライセンス
+
+MIT License（[LICENSE](LICENSE) を参照）
+
+非公式ツールです。Twitch とは関係ありません。
